@@ -1,0 +1,81 @@
+== PREAMBLE ==
+This is the configuration file for flask-file-nav. This is where settings concerning display of files,
+as well as internal server settings can be configured. This file is setup in a very specific way, which
+is different to many other, simpler ways that other application configuration files are configured.
+
+This configuration file is structured using headers, which can be seen above. These headers are recognized
+by flask-file-nav as spaces where configurations can are located that affect special areas. Right now
+this is being written in the PREAMBLE header, where all text is ignored (hence why this isn't being
+prefixed with comments '#'). Text can be ignored in any header if it is set off with a comment sign ('#').
+Headers may also appear multiple times, though that may lead to a disorganized config file.
+
+The following recognized headers are as follows. They aren't case sensitive, though they are initialized
+in all caps for styling reasons.
+ - PREAMBLE
+ - SERVER-CONFIG
+ - NOINCLUDE
+ - IMPORTANT-PLACES
+ - FILE-DESC
+ - DIR-DESC
+
+Headers are always set off using a double-equals prefix and ended with a double-equals suffix (though
+technically the prefix is all the parser looks for). THE PREFIX MUST START AT THE FIRST COLUMN OF THE
+LINE, as this indicates to flask-file-nav that a new header is starting. Also note there are no subheaders;
+new header prefixes change the scope entirely, always, no exceptions.
+
+Rules for different headers are described in comment blocks at the top of them, but in general:
+ - PREAMBLE: Used for a block of user informational text (like this)
+ - SERVER-CONFIG: Configure server-internal operations
+ - NOINCLUDE: List files and directories that shouldn't be accessible through the web interface
+ - IMPORTANT-PLACES: List files and directories that should be featured
+ - FILE-DESC: Descriptions of files
+ - DIR-DESC: Descriptions of directories
+
+
+== SERVER-CONFIG ==
+# The values in here can be modified like any other config. Change the values to something sensible, where
+# the ':' sign separates a name and a value. Excess spaces are stripped. Names are not case sensitive.
+
+# Note that ports under 1024 are reserved and require flast-file-nave to be run as super user.
+port:5000
+
+# Check another path to load in more configs (using this configuration structure). Note that additional
+# SERVER-CONFIG entries that aren't expected are ignored (though they can be overwritten)
+more-config-path:
+
+# Root of server path. System symbols such as `~` are recognized.
+root:~
+
+
+== NOINCLUDE ==
+# List all files and directories (reletive to the root) that should be hidden from view. Each new entry
+# should be on a different line.
+
+
+== IMPORTANT-PLACES ==
+# Similar to NOINCLUDE, list all files and directories that should be featured on their directory page
+# on a different line.
+
+
+== FILE-DESC ==
+# List any files that you want to be featured on their directory page with a description.
+#
+# The structure with this one is a bit different. Use a colon at the first column to set off the path
+# of a file to have a description. The description should be on the line under the file it describes,
+# leaving the first column as a space character. For example:
+#
+# - File1.txt
+#   An example file
+#
+# - data/text/exampleFile.txt
+#   Another example file
+#
+# Note that any line with anything other than a colon or a space is ignored (except for new header markers).
+# For clarity and style reasons you should still use comment characters to set off comments, though they
+# aren't strictly necessary in this section.
+
+
+== DIR-DESC ==
+# Same as FILE-DESC, but for directories. Any files in this section are ignored (just like any directories
+# in FILE-DESC are ignored)
+
