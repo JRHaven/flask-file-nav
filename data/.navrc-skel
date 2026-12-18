@@ -49,7 +49,7 @@ root:~
 
 == NOINCLUDE ==
 # List all files and directories (reletive to the root) that should be hidden from view. Each new entry
-# should be on a different line.
+# should be on a different line. Use the backslash ('/') for directory seperation
 
 
 == IMPORTANT-PLACES ==

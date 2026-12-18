@@ -224,3 +224,6 @@ __marimo__/
 
 # Config
 data/navrc
+
+# VSCode
+.vscode
