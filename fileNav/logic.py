@@ -1,7 +1,7 @@
-import pathlib, logger
-from .model import ServerConfigs, RawConfigRead
-from .configReader import ConfigReader
-from .ReadException import ReadException
+import pathlib, logging
+from model import ServerConfig, RawConfigRead
+from configReader import ConfigReader
+from ReadException import ReadException
 
 def initConfig() -> bool:
     THIS_DIR = pathlib.Path(__file__).parent
@@ -29,7 +29,7 @@ def initConfig() -> bool:
 def configs(filename: str) -> RawConfigRead:
     results = RawConfigRead()
 
-    with ConfigReader(configFile.resolve()) as reader:
+    with ConfigReader(filename) as reader:
         mode = ""
         context = ""
 
@@ -78,19 +78,20 @@ def readConfig() -> ServerConfig:
     configFile = pathlib.Path(__file__).parent.parent / "data/navrc"
 
     # First, load all data in so that it can be checked later
-    rawConfigs = configs(configFile.resolve())
+    rawConfigs = configs(str(configFile.resolve()))
 
     # If more-config-path is set, find that
     moreRawConfigs = None
-    if("more-config-path" in rawConfigs.getSrvConfig()):
+    if("more-config-path" in rawConfigs.getSrvConfig()
+            and rawConfigs.getSrvConfig()["more-config-path"] != ""):
         moreConfigPath = pathlib.Path(rawConfigs.getSrvConfig()["more-config-path"])
         if(not moreConfigPath.is_absolute()):
             moreConfigPath = pathlib.Path.cwd() / moreConfigPath
         
         if(moreConfigPath.exists()):
-            moreRawConfigs = configs(moreConfigPath.resolve())
+            moreRawConfigs = configs(str(moreConfigPath.resolve()))
         else:
-            logger.getLogger().warning("more-config-path was set but doesn't exist! Continuing with base configs.")
+            logging.getLogger().warning("more-config-path was set but doesn't exist! Continuing with base configs.")
     
 
     # Check results for correct and necessary data
@@ -105,7 +106,7 @@ def readConfig() -> ServerConfig:
 
     if(moreRawConfigs != None):
         configsDict = moreRawConfigs.getSrvConfigs()
-        for item in moreRawConfigs.getSrvConfigs().items():
+        for item in moreRawConfigs.getSrvConfigs().keys():
             if(item == "port"):
                 try:
                     configPort = int(configsDict[item])
@@ -143,7 +144,7 @@ def readConfig() -> ServerConfig:
         featured = moreRawConfigs.getFeatured()[:]
 
         configsFileDesc = moreRawConfigs.getFileDesc()
-        for file in moreRawConfigs.getFileDesc().items():
+        for file in moreRawConfigs.getFileDesc().keys():
             path = pathlib.Path(file)
             if(not path.is_absolute()):
                 path = root / path
@@ -152,7 +153,7 @@ def readConfig() -> ServerConfig:
                 fileDesc[file] = moreRawConfigs[file]
 
         configsDirDesc = moreRawConfigs.getDirDesc()
-        for dir in moreRawConfigs.getDirDesc().items():
+        for dir in moreRawConfigs.getDirDesc().keys():
             path = pathlib.Path(dir)
             if(not path.is_absolute()):
                 path = root / path
@@ -161,9 +162,9 @@ def readConfig() -> ServerConfig:
                 dirDesc[dir] = moreRawConfigs[dir]
     
     # Validate and add any configs not in additional config file
-    configsDict = rawConfigs.getSrvConfigs()
-    for item in rawConfigs.getSrvConfigs().items():
-        if(item == "port" and port != -1):
+    configsDict = rawConfigs.getSrvConfig()
+    for item in rawConfigs.getSrvConfig().keys():
+        if(item == "port" and port == -1):
             try:
                 configPort = int(configsDict[item])
                 if(configPort > 0 and configPort <= 0xFFFF):
@@ -172,25 +173,26 @@ def readConfig() -> ServerConfig:
                     raise ReadException(f"Port must reference a valid port number (between 0 and {0xFFFF})", 24)
             except ValueError:
                 raise ReadException("Port must be an integer!", 25)
-        if(item == "root" and root != None):
+        if(item == "root" and root == None):
             configRoot = pathlib.Path(configsDict[item])
-            if(not configRoot.is_absolute()):
+            if(not configRoot.is_absolute() and configRoot != pathlib.Path("~")):
                 configRoot = pathlib.Path.cwd() / configRoot
             
-            if(configRoot.exists()):
+            if(configRoot.resolve().exists()):
                 root = configRoot
             else:
                 raise ReadException(f"Could not find path of root \"{configRoot}\"", 26)
     
     # Ensure port and root were found
     if(port == -1 or root == ""):
+        print(f"port: {port}, root {root}")
         raise ReadException("Could not find configs for port or root!", 20)
     
     noinclude = rawConfigs.getNoInclude()[:]
     featured = rawConfigs.getFeatured()[:]
 
     configsFileDesc = rawConfigs.getFileDesc()
-    for file in rawConfigs.getFileDesc().items():
+    for file in rawConfigs.getFileDesc().keys():
         if(file in fileDesc):
             continue
 
@@ -202,7 +204,7 @@ def readConfig() -> ServerConfig:
             fileDesc[file] = rawConfigs[file]
 
     configsDirDesc = rawConfigs.getDirDesc()
-    for dir in rawConfigs.getDirDesc().items():
+    for dir in rawConfigs.getDirDesc().keys():
         if(dir in dirDesc):
             continue
 
@@ -214,4 +216,4 @@ def readConfig() -> ServerConfig:
             dirDesc[dir] = rawConfigs[dir]
     
     # Return final configs object
-    return ServerConfigs(port, root, noinclude, featured, fileDesc, dirDesc)
+    return ServerConfig(port, root, noinclude, featured, fileDesc, dirDesc)

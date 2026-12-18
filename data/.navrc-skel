@@ -36,15 +36,15 @@ Rules for different headers are described in comment blocks at the top of them, 
 # The values in here can be modified like any other config. Change the values to something sensible, where
 # the ':' sign separates a name and a value. Excess spaces are stripped. Names are not case sensitive.
 
-# Note that ports under 1024 are reserved and require flast-file-nave to be run as super user.
+# Note that ports under 1024 are reserved and require flask-file-nave to be run as super user.
 port:5000
 
 # Check another path to load in more configs (using this configuration structure). Note that additional
 # SERVER-CONFIG entries that aren't expected are ignored (though they can be overwritten)
 more-config-path:
 
-# Root of server path. System symbols such as `~` are recognized.
-root:~
+# Root of server path. System symbols such as `~` aren't recognized
+root:.
 
 
 == NOINCLUDE ==

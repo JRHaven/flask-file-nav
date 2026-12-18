@@ -14,11 +14,13 @@ class ConfigReader:
             raise ReadException("File not found!", 10)
         
     def __enter__(self):
-        self.__reader = open(self.__filename.resolve(), "r")
-        return self.__reader
+        self.__reader = open(str(self.__filename.resolve()), "r")
+        return self
     
-    def __exit__(self):
-        self.__reader.close()
+    def __exit__(self, exc_type, exc_value, traceback):
+        if self.__reader is not None:
+            self.__reader.close()
+        return False
     
     def line(self) -> str:
         return self.__line
@@ -26,10 +28,10 @@ class ConfigReader:
     def seek(self) -> bool:
         line = self.__reader.readline()
 
-        while(line != None and (line == "" or line[0] == '#')):
+        while(line != "" and (line.strip() == "" or line[0] == '#')):
             line = self.__reader.readline()
         
-        self.__line = line
+        self.__line = line.strip()
         
-        return line != None
+        return line != ""
     
