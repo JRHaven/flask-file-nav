@@ -1,0 +1,69 @@
+* {
+    text-align: center;
+    align-content: center;
+    align-items: center;
+    margin: auto;
+    color: #ED872D;
+}
+
+p { font-size: 12pt; }
+
+body {
+    background-color: #696969;
+}
+
+div#container {
+    background-color: #EBECF0;
+    margin-top: 20px;
+    margin-bottom: 40px;
+    margin-right: 15px;
+    margin-left: 15px;
+    border: solid black 5px;
+    padding: 15px;
+    padding-right: 5%;
+    padding-left: 5%;
+}
+
+h1 { text-decoration: underline; }
+h1#nounder { text-decoration: none; }
+
+#big { font-size: 32pt; }
+
+#underline {
+    text-decoration: underline;
+}
+
+small {
+    font-style: italic;
+}
+
+/* Delete detailed info about folders if width is less than 675 pixels.
+Do other things to make for a more friendly experiance on a smaller screen */
+@media only screen and (max-width: 675px) {
+    div#detail {
+        display: none;
+    }
+    a#big {
+        font-size: 18pt;
+        font-weight: bold;
+    }
+    h2 {
+       font-size: 16pt;
+    }
+    h1 {
+       font-size: 18pt;
+    }
+    h3 {
+       font-size: 12pt;
+    }
+    p {
+       font-size: 10pt;
+    }
+    small {
+        font-stype: italic;
+        font-size: 8pt;
+    }
+    img {
+        height: 31px;
+        width: 35px;
+}
