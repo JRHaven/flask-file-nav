@@ -1,5 +1,5 @@
 import pathlib, logging
-from flask import Flask, request
+from flask import Flask, render_template
 
 def create_app() -> Flask:
     from fileNav.route import main
@@ -10,6 +10,14 @@ def create_app() -> Flask:
 
     app = Flask(__name__)
     logger = logging.getLogger(__name__)
+
+    @app.errorhandler(404)
+    def notFound(err):
+        return (render_template("notFound.jinja", errinfo=err), 404)
+
+    @app.errorhandler(500)
+    def serverErr(err):
+        return (render_template("srverr.jinja", errinfo=err, errcode=500), 500)
 
     # Check if config exists and create it if it doesn't
     try:
