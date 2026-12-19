@@ -227,3 +227,6 @@ data/navrc
 
 # VSCode
 .vscode
+
+# Personal icon image
+fileNav/static/images/Server HTML Icon.png
