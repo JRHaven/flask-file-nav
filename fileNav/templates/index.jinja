@@ -9,9 +9,7 @@
 </p>
 <div id="detail">
     {% from "featured.jinja" import featured %}
-    {% block featured %}
-    {{ featured(featDirs, featFiles) }}
-    {% endblock featured %}
+    {{ featured(config["CONFIGS"].getFeatured()) }}
 </div>
 
 {% endblock content %}
