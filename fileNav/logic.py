@@ -1,7 +1,7 @@
 import pathlib, logging
-from model import ServerConfig, RawConfigRead
-from configReader import ConfigReader
-from ReadException import ReadException
+from .model import ServerConfig, RawConfigRead
+from .configReader import ConfigReader
+from .ReadException import ReadException
 
 def initConfig() -> bool:
     THIS_DIR = pathlib.Path(__file__).parent

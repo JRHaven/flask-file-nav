@@ -1,7 +1,7 @@
 # Object to read a configuration file
 
 import pathlib
-from ReadException import ReadException
+from .ReadException import ReadException
 
 class ConfigReader:
     __filename = pathlib.Path()
