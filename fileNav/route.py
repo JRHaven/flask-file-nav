@@ -4,4 +4,4 @@ main = Blueprint("main", __name__, url_prefix="/")
 
 @main.get("/")
 def base():
-    return "It Works"
+    return render_template("about.jinja", title="About")

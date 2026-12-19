@@ -1,0 +1,19 @@
+{% extends 'base.jinja' %}
+{% block content %}
+
+<h1>Restricted</h1>
+<p>
+    You've entered a restricted view, where only featured content is visible.
+    <br><br>
+    {{ reasonDesc }}
+</p>
+
+<br>
+<br>
+
+{% from "featured.jinja" import featured %}
+{% block featured %}
+{{ featured(featDirs, featFiles) }}
+{% endblock featured %}
+
+{% endblock content %}

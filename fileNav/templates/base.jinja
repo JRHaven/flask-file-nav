@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="icon" href="{{ url_for('static', filename='images/srvico.png') }}" type="image/x-icon"/>
+        <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+        {% if title == "" %}
+        <title>Flask File Server</title>
+        {% else %}
+        <title>Flask File Server: {{ title }}</title>
+        {% endif %}
+    </head>
+    <body>
+        <p class="black">{{ request.host }}</p>
+        <div id="container">
+            {% block content %}
+            {% endblock content %}
+
+            <br><br>
+            <small>
+                Folder and File Icons taken from the Ubuntu Yaru Theme. (Ubuntu 19.10)
+            </small>
+        </div>
+    </body>
+</html>

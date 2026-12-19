@@ -1,0 +1,17 @@
+{% extends 'base.jinja' %}
+{% block content %}
+
+<h1>Welcome</h1>
+<br>
+<p>
+    You are at {{ path }}. There are {{ dirs|length }} folders and {{ files|len }} files.
+    The following locations may be of interest:
+</p>
+<div id="detail">
+    {% from "featured.jinja" import featured %}
+    {% block featured %}
+    {{ featured(featDirs, featFiles) }}
+    {% endblock featured %}
+</div>
+
+{% endblock content %}

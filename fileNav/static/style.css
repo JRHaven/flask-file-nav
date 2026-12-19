@@ -2,9 +2,12 @@
     text-align: center;
     align-content: center;
     align-items: center;
-    margin: auto;
+    margin-left: auto;
+    margin-right: auto;
     color: #ED872D;
 }
+
+.black { color: black; }
 
 p { font-size: 12pt; }
 
@@ -37,33 +40,6 @@ small {
     font-style: italic;
 }
 
-/* Delete detailed info about folders if width is less than 675 pixels.
-Do other things to make for a more friendly experiance on a smaller screen */
-@media only screen and (max-width: 675px) {
-    div#detail {
-        display: none;
-    }
-    a#big {
-        font-size: 18pt;
-        font-weight: bold;
-    }
-    h2 {
-       font-size: 16pt;
-    }
-    h1 {
-       font-size: 18pt;
-    }
-    h3 {
-       font-size: 12pt;
-    }
-    p {
-       font-size: 10pt;
-    }
-    small {
-        font-stype: italic;
-        font-size: 8pt;
-    }
-    img {
-        height: 31px;
-        width: 35px;
+h3 {
+    margin-top: 50px;
 }

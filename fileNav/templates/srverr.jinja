@@ -1,0 +1,11 @@
+{% extends 'base.jinja' %}
+{% block content %}
+
+<h1>Error {{ errcode }}</h1>
+<p>
+    There was an error when processing your request. Here's what we know:
+    <br><br>
+    {{ errinfo }}
+</p>
+
+{% endblock content %}

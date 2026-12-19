@@ -1,8 +1,9 @@
 import pathlib, logging
-from flask import Flask
+from flask import Flask, request
 
 def create_app() -> Flask:
     from fileNav.route import main
+    from fileNav.srvRoute import srvRoute
     from fileNav.logic import initConfig, readConfig
     from fileNav.model import ServerConfig
     from fileNav.ReadException import ReadException
@@ -78,4 +79,5 @@ def create_app() -> Flask:
     app.config["FILE_ASSOC"] = FILE_ASSOCIATION
 
     app.register_blueprint(main)
+    app.register_blueprint(srvRoute)
     return app
