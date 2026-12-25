@@ -1,18 +1,24 @@
-from flask import current_app, redirect, render_template, Blueprint, url_for, request
+from flask import current_app, redirect, render_template, Blueprint, url_for, request, abort
 
-import logging
+import logging, pathlib
 
 main = Blueprint("main", __name__, url_prefix="/")
 
 def isRestrictedBrowser() -> bool:
     return request.user_agent.browser == "edg"
 
-@main.get("/")
-def base():
+@main.route("/", defaults={"path":""})
+@main.get("/<path:path>")
+def base(path: str):
     if(isRestrictedBrowser()):
         return redirect(url_for("srvRoute.restricted", policy="browser"))
     
-    return redirect(url_for("srvRoute.about"))
+    reqPath = pathlib.Path(path)
+    fullPath = current_app.config["CONFIGS"].getRoot() / reqPath
+    if(not fullPath.exists()):
+        abort(404)
+    
+    return str(fullPath)
 
 
 @main.errorhandler(404)

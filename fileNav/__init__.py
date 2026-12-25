@@ -25,7 +25,6 @@ def create_app() -> Flask:
         if(not configPath.exists()):
             initConfig()
         config = readConfig()
-        app.config["CONFIGS"] = config
     except ReadException as e:
         logger.error(f"Fatal error while parsing configs:\n{e.msg}")
         exit(e.code)
@@ -85,6 +84,7 @@ def create_app() -> Flask:
         "xz":"archive.png"
     }
     app.config["FILE_ASSOC"] = FILE_ASSOCIATION
+    app.config["CONFIGS"] = config
 
     app.register_blueprint(main)
     app.register_blueprint(srvRoute)
