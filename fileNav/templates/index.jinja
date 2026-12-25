@@ -4,12 +4,57 @@
 <h1>Welcome</h1>
 <br>
 <p>
-    You are at {{ path }}. There are {{ dirs|length }} folders and {{ files|len }} files.
+    You are at {{ thisPath }}. There are {{ dirs|length }} folders and {{ files|len }} files.
     The following locations may be of interest:
 </p>
 <div id="detail">
     {% from "featured.jinja" import featured %}
-    {{ featured(config["CONFIGS"].getFeatured()) }}
+    {{ featured(thisDirFeature) }}
+    <br>
+    <br>
+
+    <p>
+        <a href="{{ url_for('main.base', path={ parentDir }) }}">
+            <img src="{{ url_for('static', filename='images/folder.png') }}" alt="folder"/></a>
+        </a>
+        <a class="big" href="{{ url_for('main.base', path={ parentDir }) }}">
+            Parent Directory
+        </a>
+    </p>
+
+    {% if dirs|length > 0 %}
+    <h3>Directories:</h3>
+
+    <p>
+        {% for dir in dirs %}
+        <a href="{{ url_for('main.base', path=thisPath + '/{dir}') }}">
+            <img src="{{ url_for('static', filename='images/folder.png') }}" alt="folder"/></a>
+        </a>
+        <a class="big" href="{{ url_for('main.base', path=thisPath + '/{dir}') }}">
+            {{ dir }}
+        </a>
+        {% endfor %}
+    </p>
+    <br>
+    <br>
+
+    {% endif %}
+
+    {% if files|length > 0 %}
+    <h3>Files:</h3>
+
+    <p>
+        {% for file in files %}
+        {% set ending = file.split(".")[-1:] %}
+        <a href="{{ url_for('main.base', path=thisPath + '/{file}') }}">
+            <img src="{{ url_for('static', filename='images/{config['FILE_ASSOC'][ending]}') }}" alt="folder"/></a>
+        </a>
+        <a class="big" href="{{ url_for('main.base', path=thisPath + '/{file}') }}">
+            {{ file }}
+        </a>
+        {% endfor %}
+    </p>
+    {% endif %}
 </div>
 
 {% endblock content %}
