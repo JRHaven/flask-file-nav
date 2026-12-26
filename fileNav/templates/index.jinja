@@ -4,7 +4,7 @@
 <h1>Welcome</h1>
 <br>
 <p>
-    You are at {{ thisPath }}. There are {{ dirs|length }} folders and {{ files|len }} files.
+    You are at {{ thisPath }}. There are {{ dirs|length }} folders and {{ files|length }} files.
     The following locations may be of interest:
 </p>
 <div id="detail">
@@ -13,26 +13,32 @@
     <br>
     <br>
 
+    {% if not isRoot %}
     <p>
-        <a href="{{ url_for('main.base', path={ parentDir }) }}">
+        <a href="{{ url_for('main.base', path=parentDir) }}">
             <img src="{{ url_for('static', filename='images/folder.png') }}" alt="folder"/></a>
         </a>
-        <a class="big" href="{{ url_for('main.base', path={ parentDir }) }}">
+        <a class="big" href="{{ url_for('main.base', path=parentDir) }}">
             Parent Directory
         </a>
+        
+        <br>
+        <br>
     </p>
+    {% endif %}
 
     {% if dirs|length > 0 %}
     <h3>Directories:</h3>
 
     <p>
         {% for dir in dirs %}
-        <a href="{{ url_for('main.base', path=thisPath + '/{dir}') }}">
+        <a href="{{ url_for('main.base', path=thisPath + '/' + dir) }}">
             <img src="{{ url_for('static', filename='images/folder.png') }}" alt="folder"/></a>
         </a>
-        <a class="big" href="{{ url_for('main.base', path=thisPath + '/{dir}') }}">
+        <a class="big" href="{{ url_for('main.base', path=thisPath + '/' + dir) }}">
             {{ dir }}
         </a>
+        <br>
         {% endfor %}
     </p>
     <br>
@@ -45,14 +51,32 @@
 
     <p>
         {% for file in files %}
-        {% set ending = file.split(".")[-1:] %}
-        <a href="{{ url_for('main.base', path=thisPath + '/{file}') }}">
-            <img src="{{ url_for('static', filename='images/{config['FILE_ASSOC'][ending]}') }}" alt="folder"/></a>
+        {% set ending = file.split(".")[-1] %}
+        <a href="{{ url_for('main.base', path=thisPath + '/' + file) }}">
+            {% if ending in config['FILE_ASSOC'].keys()  %}
+            <img src="{{ url_for('static', filename='images/' + config['FILE_ASSOC'][ending]) }}" alt="folder"/></a>
+            {% else %}
+            <img src="{{ url_for('static', filename='images/unknown.png') }}" alt="folder"/></a>
+            {% endif %}
         </a>
-        <a class="big" href="{{ url_for('main.base', path=thisPath + '/{file}') }}">
+        <a class="big" href="{{ url_for('main.base', path=thisPath + '/' + file) }}">
             {{ file }}
         </a>
+        <br>
         {% endfor %}
+    </p>
+    {% endif %}
+
+    {% if not isRoot %}
+    <br>
+    <br>
+    <p>
+        <a href="{{ url_for('main.base', path=parentDir) }}">
+            <img src="{{ url_for('static', filename='images/folder.png') }}" alt="folder"/></a>
+        </a>
+        <a class="big" href="{{ url_for('main.base', path=parentDir) }}">
+            Parent Directory
+        </a>
     </p>
     {% endif %}
 </div>

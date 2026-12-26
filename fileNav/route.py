@@ -18,7 +18,18 @@ def base(path: str):
     if(not fullPath.exists()):
         abort(404)
     
-    return str(fullPath)
+    dirNames = sorted([p.name for p in fullPath.iterdir() if p.is_dir(follow_symlinks=False)])
+    fileNames = sorted([p.name for p in fullPath.iterdir() if p.is_file()])
+    
+    return render_template(
+        "index.jinja",
+        thisPath=f"/{str(reqPath)}",
+        dirs=dirNames,
+        files=fileNames,
+        isRoot=str(path) == "",
+        title=f"/{reqPath.name}",
+        parent=reqPath.parent
+    )
 
 
 @main.errorhandler(404)
