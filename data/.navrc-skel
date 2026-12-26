@@ -46,6 +46,18 @@ more-config-path:
 # Root of server path. System symbols such as `~` aren't recognized
 root:.
 
+# Should dotfiles (files whose name starts with '.') be included? If not, they will be hidden from view and
+# navigating to one will throw a 404 (similar to NOINCLUDE listings)
+#
+# 1 = true (yes), 0 = false (no)
+hide-dotfiles:1
+
+# Should symbolic links be navigable? If not, they will be hidden from view and navigating to one will
+# throw a 404 (similar to NOINCLUDE listings)
+#
+# 1 = true (yes), 0 = false (no)
+show-symlinks:1
+
 
 == NOINCLUDE ==
 # List all files and directories (reletive to the root) that should be hidden from view. Each new entry

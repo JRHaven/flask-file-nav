@@ -7,7 +7,9 @@ class ServerConfig:
                  noinclude: list = None,
                  featured: list = None,
                  fileDesc: dict = None,
-                 dirDesc: dict = None):
+                 dirDesc: dict = None,
+                 hideDotfiles: bool = True,
+                 useSymlinks: bool = True):
 
         self.__port = port
         self.__root = root
@@ -15,6 +17,8 @@ class ServerConfig:
         self.__featured = featured if featured is not None else []
         self.__fileDesc = fileDesc if fileDesc is not None else {}
         self.__dirDesc = dirDesc if dirDesc is not None else {}
+        self.__hideDotfiles = hideDotfiles
+        self.__useSymlinks = useSymlinks
 
     # Getters
     def getPort(self) -> int:
@@ -35,6 +39,12 @@ class ServerConfig:
     def getDirDesc(self) -> dict:
         return self.__dirDesc
 
+    def getHideDotfiles(self) -> bool:
+        return self.__hideDotfiles
+
+    def getUseSymlinks(self) -> bool:
+        return self.__useSymlinks
+
     def __str__(self) -> str:
         return (
             f"ServerConfig("
@@ -43,7 +53,9 @@ class ServerConfig:
             f"noinclude={self.__noinclude}, "
             f"featured={self.__featured}, "
             f"fileDesc={self.__fileDesc}, "
-            f"dirDesc={self.__dirDesc})"
+            f"dirDesc={self.__dirDesc}, "
+            f"hideDotfiles={self.__hideDotfiles}, "
+            f"useSymlinks={self.__useSymlinks})"
         )
 
 class RawConfigRead:

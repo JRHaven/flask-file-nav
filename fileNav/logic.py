@@ -99,6 +99,8 @@ def readConfig() -> ServerConfig:
     # Setup values. Then validate moreRawConfigs first if they exist.
     port = -1
     root = None
+    hideDotfiles = True
+    useSymlinks = True
     noinclude = []
     featured = []
     fileDesc = {}
@@ -125,6 +127,10 @@ def readConfig() -> ServerConfig:
                     root = configRoot
                 else:
                     raise ReadException(f"Could not find path of root \"{configRoot}\"", 26)
+            if(item == "hide-dotfiles"):
+                hideDotfiles = configsDict[item] == "1"
+            if(item == "show-symlinks"):
+                useSymlinks = configsDict[item] == "1"
         
         # If root wasn't set in more configs, try to use the one from the main config
         if(root == None):
@@ -182,6 +188,10 @@ def readConfig() -> ServerConfig:
                 root = configRoot
             else:
                 raise ReadException(f"Could not find path of root \"{configRoot}\"", 26)
+        if(item == "hide-dotfiles" and ((configsDict[item] == "1") != hideDotfiles)):
+            hideDotfiles = configsDict[item] == "1"
+        if(item == "show-symlinks" and ((configsDict[item] == "1") != useSymlinks)):
+            useSymlinks = configsDict[item] == "1"
     
     # Ensure port and root were found
     if(port == -1 or root == ""):
@@ -216,4 +226,4 @@ def readConfig() -> ServerConfig:
             dirDesc[dir] = rawConfigs[dir]
     
     # Return final configs object
-    return ServerConfig(port, root, noinclude, featured, fileDesc, dirDesc)
+    return ServerConfig(port, root, noinclude, featured, fileDesc, dirDesc, hideDotfiles, useSymlinks)
