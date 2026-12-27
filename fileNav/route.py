@@ -1,55 +1,11 @@
 from flask import current_app, redirect, render_template, Blueprint, url_for, request, abort
-
+from .logic import getPathsInPath
 import logging, pathlib
 
 main = Blueprint("main", __name__, url_prefix="/")
 
 def isRestrictedBrowser() -> bool:
     return request.user_agent.browser == "edg"
-
-def includeFile(path: pathlib.Path):
-    # Previous values and configs
-    HIDE_DOTFILES = current_app.config["CONFIGS"].getHideDotfiles()
-    USE_SYMLINKS = current_app.config["CONFIGS"].getUseSymlinks()
-    name = path.name
-
-    # Disallow checks
-    symlinkPass = False
-    dotPass = False
-    found = False
-
-    # Check symlinks
-    # print(f"USE_SYMLINKS: {USE_SYMLINKS}, not: {not USE_SYMLINKS}")
-    if(not USE_SYMLINKS):
-        if(not path.is_symlink()):
-            for parent in path.parents:
-                if(parent.is_symlink()):
-                    found = True
-                    break
-            
-            symlinkPass = not found
-            found = False
-        else:
-            symlinkPass = False
-    else:
-        symlinkPass = True
-
-    # Check dotfiles
-    if(HIDE_DOTFILES):
-        if(not path.name[0] == '.'):
-            for parent in path.parents:
-                if(len(parent.name) > 0 and parent.name[0] == '.'):
-                    found = True
-                    break
-            
-            dotPass = not found
-            found = False
-        else:
-            dotPass = False
-    else:
-        dotPass = True
-
-    return symlinkPass and dotPass
 
 @main.route("/", defaults={"path":""})
 @main.get("/<path:path>")

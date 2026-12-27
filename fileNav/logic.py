@@ -1,7 +1,8 @@
-import pathlib, logging
+from flask import current_app
 from .model import ServerConfig, RawConfigRead
 from .configReader import ConfigReader
 from .ReadException import ReadException
+import pathlib, logging
 
 def initConfig() -> bool:
     THIS_DIR = pathlib.Path(__file__).parent
@@ -198,8 +199,16 @@ def readConfig() -> ServerConfig:
         print(f"port: {port}, root {root}")
         raise ReadException("Could not find configs for port or root!", 20)
     
-    noinclude = rawConfigs.getNoInclude()[:]
-    featured = rawConfigs.getFeatured()[:]
+    # Make all paths absolute
+    noinclude = []
+    for noincludePath in rawConfigs.getNoInclude():
+        if(len(noincludePath) > 0 and noincludePath[0] == '/'):
+            noincludePath = noincludePath[1:]
+        noinclude.append(root / pathlib.Path(noincludePath))
+    
+    featured = []
+    for featuredPath in rawConfigs.getFeatured():
+        featured.append(root / pathlib.Path(featuredPath))
 
     configsFileDesc = rawConfigs.getFileDesc()
     for file in rawConfigs.getFileDesc().keys():
@@ -227,3 +236,69 @@ def readConfig() -> ServerConfig:
     
     # Return final configs object
     return ServerConfig(port, root, noinclude, featured, fileDesc, dirDesc, hideDotfiles, useSymlinks)
+
+def getPathsInPath(fullPath: pathlib.Path, featured: list) -> list:
+    result = []
+    for path in featured:
+        if(featured.parent == fullPath):
+            result.append(featured)
+    
+    return result
+
+def includeFile(path: pathlib.Path):
+    # Previous values and configs
+    HIDE_DOTFILES = current_app.config["CONFIGS"].getHideDotfiles()
+    USE_SYMLINKS = current_app.config["CONFIGS"].getUseSymlinks()
+    NOINCLUDES = current_app.config["CONFIGS"].getNoInclude()
+    NAME = path.name
+
+    # Disallow checks
+    symlinkPass = False
+    dotPass = False
+    noincludePass = False
+    found = False
+
+    # Check symlinks
+    # print(f"USE_SYMLINKS: {USE_SYMLINKS}, not: {not USE_SYMLINKS}")
+    if(not USE_SYMLINKS):
+        if(not path.is_symlink()):
+            for parent in path.parents:
+                if(parent.is_symlink()):
+                    found = True
+                    break
+            
+            symlinkPass = not found
+            found = False
+        else:
+            symlinkPass = False
+    else:
+        symlinkPass = True
+
+    # Check dotfiles
+    if(HIDE_DOTFILES):
+        if(not NAME[0] == '.'):
+            for parent in path.parents:
+                if(len(parent.name) > 0 and parent.name[0] == '.'):
+                    found = True
+                    break
+            
+            dotPass = not found
+            found = False
+        else:
+            dotPass = False
+    else:
+        dotPass = True
+    
+    # Check for Noincludes. Handle wildcards first.
+    if(not path in NOINCLUDES):
+        for noinclude in NOINCLUDES:
+            if(path.is_dir(follow_symlinks=True) and noinclude.is_dir(follow_symlinks=True) and path.is_relative_to(noinclude)):
+                found = True
+                break
+        
+        noincludePass = not found
+        found = False
+    else:
+        noincludePass = False
+
+    return symlinkPass and dotPass and noincludePass
