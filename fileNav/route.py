@@ -8,12 +8,48 @@ def isRestrictedBrowser() -> bool:
     return request.user_agent.browser == "edg"
 
 def includeFile(path: pathlib.Path):
-    hideDotfiles = current_app.config["CONFIGS"].getHideDotfiles()
-    useSymlinks = current_app.config["CONFIGS"].getUseSymlinks()
+    # Previous values and configs
+    HIDE_DOTFILES = current_app.config["CONFIGS"].getHideDotfiles()
+    USE_SYMLINKS = current_app.config["CONFIGS"].getUseSymlinks()
     name = path.name
 
-    return (not path.is_symlink() or path.is_symlink() and useSymlinks) \
-            and len(name) > 0 and (name[0] != '.' or name[0] == '.' and not hideDotfiles)
+    # Disallow checks
+    symlinkPass = False
+    dotPass = False
+    found = False
+
+    # Check symlinks
+    # print(f"USE_SYMLINKS: {USE_SYMLINKS}, not: {not USE_SYMLINKS}")
+    if(not USE_SYMLINKS):
+        if(not path.is_symlink()):
+            for parent in path.parents:
+                if(parent.is_symlink()):
+                    found = True
+                    break
+            
+            symlinkPass = not found
+            found = False
+        else:
+            symlinkPass = False
+    else:
+        symlinkPass = True
+
+    # Check dotfiles
+    if(HIDE_DOTFILES):
+        if(not path.name[0] == '.'):
+            for parent in path.parents:
+                if(len(parent.name) > 0 and parent.name[0] == '.'):
+                    found = True
+                    break
+            
+            dotPass = not found
+            found = False
+        else:
+            dotPass = False
+    else:
+        dotPass = True
+
+    return symlinkPass and dotPass
 
 @main.route("/", defaults={"path":""})
 @main.get("/<path:path>")
@@ -24,7 +60,7 @@ def base(path: str):
     reqPath = pathlib.Path(path)
     fullPath = current_app.config["CONFIGS"].getRoot() / reqPath
     useSymlinks = current_app.config["CONFIGS"].getUseSymlinks()
-    if(not fullPath.exists() or (fullPath.is_symlink() and not useSymlinks)):
+    if(not fullPath.exists() or not includeFile(fullPath)):
         abort(404)
 
     dirNames = []
@@ -37,23 +73,22 @@ def base(path: str):
     
     dirNames = sorted(dirNames)
     fileNames = sorted(fileNames)
-    print(f"{reqPath}/.. :: {reqPath.parent}")
     
     return render_template(
         "index.jinja",
-        thisPath=f"/{str(reqPath)}",
+        thisPath=f"/{str(reqPath) if str(reqPath) != '.' else ''}",
         dirs=dirNames,
         files=fileNames,
         isRoot=str(path) == "",
-        title=f"{reqPath.name.capitalize()}",
+        title=f"{reqPath.name.capitalize() if reqPath.name.capitalize() != "" else "Root"}",
         parentDir=reqPath.parent
     )
 
 
 @main.errorhandler(404)
 def notFound(err):
-    return (render_template("notFound.jinja", errinfo=err), 404)
+    return (render_template("notFound.jinja", errinfo=err, title=""), 404)
 
 @main.errorhandler(500)
 def serverErr(err):
-    return (render_template("srverr.jinja", errinfo=err, errcode=500), 500)
+    return (render_template("srverr.jinja", errinfo=err, errcode=500, title=""), 500)
