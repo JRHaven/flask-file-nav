@@ -18,7 +18,7 @@ def initConfig() -> bool:
     else:
         OUT = '''
         == PREAMBLE ==
-        The skeleton file was deleted! You should retrieve one from raw.githubusercontent.com/JRHaven/flask-file-nav/refs/heads/main/data/navrc
+        The skeleton file was deleted! You should retrieve one from raw.githubusercontent.com/JRHaven/flask-file-nav/refs/heads/main/data/.navrc-skel
 
         This is still a usable config file. Use the guide at GitHub (like the skeleton) if you need help configuring.
         '''
@@ -146,9 +146,6 @@ def readConfig() -> ServerConfig:
                     raise ReadException(f"Could not find path of root \"{configRoot}\"", 26)
             else:
                 raise ReadException("Couldn't find root directory config in any config file", 20)
-        
-        noinclude = moreRawConfigs.getNoInclude()[:]
-        featured = moreRawConfigs.getFeatured()[:]
 
         configsFileDesc = moreRawConfigs.getFileDesc()
         for file in moreRawConfigs.getFileDesc().keys():
@@ -208,6 +205,8 @@ def readConfig() -> ServerConfig:
     
     featured = []
     for featuredPath in rawConfigs.getFeatured():
+        if(len(featuredPath) > 0 and featuredPath[0] == '/'):
+            featuredPath = featuredPath[1:]
         featured.append(root / pathlib.Path(featuredPath))
 
     configsFileDesc = rawConfigs.getFileDesc()
@@ -240,8 +239,8 @@ def readConfig() -> ServerConfig:
 def getPathsInPath(fullPath: pathlib.Path, featured: list) -> list:
     result = []
     for path in featured:
-        if(featured.parent == fullPath):
-            result.append(featured)
+        if(path.parent == fullPath):
+            result.append(path)
     
     return result
 
