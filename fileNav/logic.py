@@ -249,7 +249,7 @@ def includeFile(path: pathlib.Path):
     # Previous values and configs
     HIDE_DOTFILES = current_app.config["CONFIGS"].getHideDotfiles()
     USE_SYMLINKS = current_app.config["CONFIGS"].getUseSymlinks()
-    NOINCLUDES = current_app.config["CONFIGS"].getNoInclude()
+    noincludes = current_app.config["CONFIGS"].getNoInclude()
     NAME = path.name
 
     # Disallow checks
@@ -259,7 +259,6 @@ def includeFile(path: pathlib.Path):
     found = False
 
     # Check symlinks
-    # print(f"USE_SYMLINKS: {USE_SYMLINKS}, not: {not USE_SYMLINKS}")
     if(not USE_SYMLINKS):
         if(not path.is_symlink()):
             for parent in path.parents:
@@ -290,8 +289,18 @@ def includeFile(path: pathlib.Path):
         dotPass = True
     
     # Check for Noincludes. Handle wildcards first.
-    if(not path in NOINCLUDES):
-        for noinclude in NOINCLUDES:
+    if(path.is_file()):
+        for noinclude in noincludes[:]:
+            if('*' in noinclude.name):
+                if(noinclude.name.split('.')[-1] == '*'):
+                    replace = f"{'.'.join(noinclude.name.split('.')[:-1])}.{path.name.split('.')[-1]}"
+                else:
+                    replace = f"{'.'.join(path.name.split('.')[:-1])}.{noinclude.name.split('.')[-1]}"
+                
+                noincludes.append(noinclude.parent / pathlib.Path(replace))
+
+    if(not path in noincludes):
+        for noinclude in noincludes:
             if(path.is_dir(follow_symlinks=True) and noinclude.is_dir(follow_symlinks=True) and path.is_relative_to(noinclude)):
                 found = True
                 break

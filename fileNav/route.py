@@ -1,5 +1,5 @@
 from flask import current_app, redirect, render_template, Blueprint, url_for, request, abort
-from .logic import getPathsInPath
+from .logic import getPathsInPath, includeFile
 import logging, pathlib
 
 main = Blueprint("main", __name__, url_prefix="/")
