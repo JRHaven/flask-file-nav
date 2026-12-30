@@ -62,6 +62,8 @@ show-symlinks:1
 == NOINCLUDE ==
 # List all files and directories (reletive to the root) that should be hidden from view. Each new entry
 # should be on a different line. Use the backslash ('/') for directory seperation
+#
+# Wildcards are allowed but may not work as expected. They are best used to filter for file extension
 
 
 == IMPORTANT-PLACES ==

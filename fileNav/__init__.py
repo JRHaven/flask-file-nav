@@ -90,6 +90,7 @@ def create_app() -> Flask:
         "pyc":"binary.png",
         "rar":"archive.png",
         "rpm":"archive.png",
+        "rtf":"rich-text.png",
         "sh":"code.png",
         "svg":"image.png",
         "tar":"archive.png",
