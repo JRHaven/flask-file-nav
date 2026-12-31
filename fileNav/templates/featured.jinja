@@ -1,3 +1,33 @@
-{% macro featured(featuredItems, title="Featured") %}
-<h3>The following items are marked as featured:</h3>
+{% macro featured(featuredFiles, featuredDirs, thisPath, title="Featured") %}
+
+{% if(featuredFiles|length > 0 and featuredDirs|length > 0) %}
+<h3>Take a look at the following featured items:</h3>
+<p>
+    {% for dir in featuredDirs %}
+    <a href="{{ url_for('main.base', path=thisPath + '/' + dir) }}">
+        <img src="{{ url_for('static', filename='images/folder.png') }}" alt="folder"/></a>
+    </a>
+    <a class="link" href="{{ url_for('main.base', path=thisPath + '/' + dir) }}">
+        {{ dir }}
+    </a>
+    <br>
+    {% endfor %}
+
+    {% for file in featuredFiles %}
+    {% set ending = file.split(".")[-1].lower() %}
+    <a href="{{ url_for('main.base', path=thisPath + '/' + file) }}">
+        {% if ending in config['FILE_ASSOC'].keys()  %}
+        <img src="{{ url_for('static', filename='images/' + config['FILE_ASSOC'][ending]) }}" alt="folder"/></a>
+        {% else %}
+        <img src="{{ url_for('static', filename='images/unknown.png') }}" alt="folder"/></a>
+        {% endif %}
+    </a>
+    <a class="link" href="{{ url_for('main.base', path=thisPath + '/' + file) }}">
+        {{ file }}
+    </a>
+    <br>
+    {% endfor %}
+<p>
+{% endif %}
+
 {% endmacro %}

@@ -32,15 +32,11 @@ def base(path: str):
 
     featuredDirs = []
     featuredFiles = []
-    print(current_app.config["CONFIGS"].getFeatured())
-    print(getPathsInPath(fullPath, current_app.config["CONFIGS"].getFeatured()))
     for feature in getPathsInPath(fullPath, current_app.config["CONFIGS"].getFeatured()):
         if(feature.is_dir()):
-            featuredDirs.append(feature)
+            featuredDirs.append(feature.name)
         else:
-            featuredFiles.append(feature)
-    featured = sorted(featuredDirs) + sorted(featuredFiles)
-    print(featured)
+            featuredFiles.append(feature.name)
     
     return render_template(
         "index.jinja",
@@ -50,7 +46,8 @@ def base(path: str):
         isRoot=str(path) == "",
         title=f"{reqPath.name.capitalize() if reqPath.name.capitalize() != "" else "Root"}",
         parentDir=reqPath.parent,
-        thisDirFeature=featured
+        thisDirFeatureDirs=featuredDirs,
+        thisDirFeatureFiles=featuredFiles
     )
 
 

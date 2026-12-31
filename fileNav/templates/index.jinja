@@ -8,12 +8,9 @@
     The following locations may be of interest:
 </p>
 <div id="detail">
-    {% from "featured.jinja" import featured %}
-    {{ featured(thisDirFeature) }}
-    <br>
-    <br>
-
     {% if not isRoot %}
+    <br>
+    <br>
     <p>
         <a href="{{ url_for('main.base', path=parentDir) }}">
             <img src="{{ url_for('static', filename='images/folder.png') }}" alt="folder"/></a>
@@ -26,6 +23,9 @@
         <br>
     </p>
     {% endif %}
+
+    {% from "featured.jinja" import featured %}
+    {{ featured(thisDirFeatureFiles, thisDirFeatureDirs, thisPath) }}
 
     {% if dirs|length > 0 %}
     <h2>Directories:</h2>
@@ -56,8 +56,6 @@
         <a href="{{ url_for('main.base', path=thisPath + '/' + file) }}">
             {% if ending in config['FILE_ASSOC'].keys()  %}
             <img src="{{ url_for('static', filename='images/' + config['FILE_ASSOC'][ending]) }}" alt="folder"/></a>
-            {% elif not '.' in file %}
-            <img src="{{ url_for('static', filename='images/' + config['FILE_ASSOC']['']) }}" alt="folder"/></a>
             {% else %}
             <img src="{{ url_for('static', filename='images/unknown.png') }}" alt="folder"/></a>
             {% endif %}
